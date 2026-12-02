@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #define MAX_EMPLOYEES 50
 
@@ -49,13 +50,27 @@ do {
     }
 } while (employees[i].id <= 0);
 
-        printf("Full name: ");
-        char *name = employees[i].name;
-        if (scanf("%49[^\r\n]", name) != 1 || !finishLine() ||
-            name[strspn(name, " \t")] == '\0') {
-            puts("Enter a name of 1 to 49 characters.");
-            return 0;
+       char *name = employees[i].name;
+
+while (1) {
+    printf("Full name: ");
+    int matched = scanf("%49[^\r\n]", name);
+    int complete = finishLine();
+    int hasLetter = 0;
+
+    if (matched == 1 && complete) {
+        for (int j = 0; name[j] != '\0'; j++) {
+            if (isalpha((unsigned char)name[j])) {
+                hasLetter = 1;
+                break;
+            }
         }
+    }
+
+    if (hasLetter) break;
+    if (feof(stdin) || ferror(stdin)) return 0;
+    puts("Enter a name of up to 49 characters with at least one letter.");
+}
 
         printf("Salary (whole rupees): ");
         employees[i].salary = readNumber();
