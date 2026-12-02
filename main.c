@@ -37,12 +37,17 @@ int inputEmployees(Employee employees[]) {
     }
 
     for (int i = 0; i < count; i++) {
-        printf("\nEmployee %d\nID: ", i + 1);
-        employees[i].id = readNumber();
-        if (employees[i].id <= 0) {
-            puts("ID must be a positive whole number of up to 9 digits.");
-            return 0;
-        }
+        printf("\nEmployee %d\n", i + 1);
+
+do {
+    printf("ID: ");
+    employees[i].id = readNumber();
+
+    if (employees[i].id <= 0) {
+        if (feof(stdin) || ferror(stdin)) return 0;
+        puts("Invalid ID. Enter a positive number of up to 9 digits.");
+    }
+} while (employees[i].id <= 0);
 
         printf("Full name: ");
         char *name = employees[i].name;
