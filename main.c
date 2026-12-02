@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -61,9 +62,41 @@ int inputEmployees(Employee employees[]) {
     return count;
 }
 
-void displayEmployees(const Employee employees[], int count) {
+void swapEmployees(Employee *first, Employee *second) {
+    Employee temp = *first;
+    *first = *second;
+    *second = temp;
+}
+
+int partition(Employee employees[], int low, int high) {
+    int pivotSalary = employees[high].salary;
+    int split = low;  /* Next slot for a salary larger than the pivot */
+    for (int i = low; i < high; i++) {
+        if (employees[i].salary > pivotSalary) {
+            swapEmployees(&employees[split], &employees[i]);
+            split++;
+        }
+    }
+    swapEmployees(&employees[split], &employees[high]);
+    return split;
+}
+
+void quickSort(Employee employees[], int low, int high) {
+    if (low >= high) return;
+    int pivot = partition(employees, low, high);
+    quickSort(employees, low, pivot - 1);
+    quickSort(employees, pivot + 1, high);
+}
+
+void displayEmployees(const Employee employees[], int count, bool showRanks) {
+    int rank = 1;
+    if (showRanks) printf("%-6s", "Rank");
     printf("%-10s %12s   %s\n", "ID", "Salary (Rs)", "Name");
     for (int i = 0; i < count; i++) {
+        if (showRanks) {
+            if (i > 0 && employees[i].salary != employees[i - 1].salary) rank = i + 1;
+            printf("%-6d", rank);
+        }
         printf("%-10d %12d   %s\n", employees[i].id, employees[i].salary, employees[i].name);
     }
 }
@@ -75,6 +108,9 @@ int main(void) {
     if (count == 0) return 1;
 
     puts("\nEmployee list (input order)");
-    displayEmployees(employees, count);
+    displayEmployees(employees, count, false);
+    quickSort(employees, 0, count - 1);
+    puts("\nSalary ranking (Quick Sort)");
+    displayEmployees(employees, count, true);
     return 0;
 }
